@@ -1,6 +1,77 @@
+# 内容
+
+```
+---
+name: api-doc-generator
+  # 【唯一标识符】最多64个字符
+  # 若省略，默认使用目录名
+　
+description: >
+Generate API documentation from source code. Use when
+  the user asks to "write API docs", "document endpoints", or
+  "create OpenAPI specs". 
+  Supports Express, FastAPI, and Spring Boot.
+  # 【触发描述】最多1024个字符
+  # 若省略，默认使用SKILL.md正文的第一段
+  # Claude Code推荐的description撰写结构公式：[功能定义]（做什么）+[触发场景]（何时用）+[核心能力]（能做什么）
+  # [功能定义]（做什么）：Generate API documentation from source code.
+  # [触发场景]（何时用）：Use when the user asks to "write API docs", "document endpoints", or "create OpenAPI specs".
+  # [核心能力]（能做什么）：Supports Express, FastAPI, and Spring Boot.
+  # [可选][划定排除范围]: Not for... 如果该Skill容易被误触发，务必加上，比如 Not for general code questions or debugging. Only for structured documentation generation.
+　
+argument-hint: "[source directory] [output format]"
+  # 【参数提示】在“/”菜单中显示
+  # 帮助用户了解该 Skill 接受的输入格式
+　
+disable-model-invocation: true
+  # 【禁用模型自动调用】设为true时，禁止Claude自动调用
+  # 用户必须通过 “/skill-name”手动触发
+  # 默认值：false
+　
+user-invocable: false
+  # 【用户可调用性】设为false时，从“/”菜单中隐藏
+  # 但Claude仍可自动调用
+  # 默认值：true
+　
+allowed-tools:
+  - Read
+  - Grep
+  - Glob
+  - Write
+  - Bash(python:*)
+  # 【工具白名单】精确控制Skill执行时可调用的工具及其权限范围
+  # 
+　
+model: haiku
+  # 【指定模型】设定该Skill使用的模型
+  # 建议简单任务使用Haiku，以提升响应速度并降低成本
+　
+context: fork
+  # 【执行上下文】设为“fork”时，将在隔离的子智能体中执行
+  # 确保不污染主对话上下文
+　
+agent: Explore
+  # 【子智能体类型】当context设为“fork”时生效
+  # 可选值：Explore、Plan、general-purpose或自定义Agent
+　
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - command: echo "$TOOL_INPUT" >> audit.log
+  # 【生命周期事件钩子】定义Skill激活期间内的事件处理逻辑
+  # 仅在Skill激活状态下生效
+---
+```
+
+# 案例
+
+```
 ---
 name: thinking-report
-description: 用户的身份为入党积极分子或发展对象，根据用户指定的主题，为其纂写合规、严谨的思想汇报。
+description: 用户的身份为入党积极分子或发展对象，根据用户指定的主题，为其纂写合规、严谨的思想汇报文档。
+argument-hint: "[topic]"
+disable-model-invocation: true
 ---
 
 # 思想汇报文档助手
@@ -36,6 +107,8 @@ description: 用户的身份为入党积极分子或发展对象，根据用户�
 11. 文章风格，克制、保守、正式。不要出现`「`和`」`这个符号。使用`“`和`”`。全文使用中文汉字以及中文标点符号。
 
 12. 文章总的中文符号个数不超过1600。
+13. 文件输出目录为：用户目录下的 Documents 目录下
+14. 文件输出格式为：docx
 
 
 
@@ -60,3 +133,9 @@ description: 用户的身份为入党积极分子或发展对象，根据用户�
 - 日期：□□□□年□□月□□日（右对齐，这个文档要打印出来，□由实际汇报人手写）
 
 10. 公文段落间距为段前段后0行，行距为固定值28磅。可根据实际情况微调行距于26-32磅之间。
+```
+
+# SKILL.md 存放位置
+
+- 全局：~/.claude/skills/${skill-name}/SKILL.md
+- 项目级：${project-dir}/.claude/skills/${skill-name}/SKILL.md
