@@ -1,0 +1,130 @@
+# 1. properties 配置文件
+
+- Spring Boot 默认配置文件是 application.properties
+- application.properties 文件中只要输入要配置的属性的关键字就可以进行提示
+
+![](https://img2024.cnblogs.com/blog/3706506/202612/3706506-20261211213516962-873061439.png)
+
+- Spring Boot 将配置信息集中在一个文件中写，不管是服务器的配置，还是数据库的配置，逃离一个项目十几种配置文件格式的繁琐局面
+- properties 格式的文件书写规范是 key=value
+
+```properties
+# 应用服务 WEB 访问端口
+server.port=80
+# 关闭运行日志图表（banner)
+spring.main.banner-mode=off
+# 设置运行日志的显示级别
+logging.level.root=debug
+```
+
+关闭运行日志图表后，服务启动日志不再打印：
+
+```
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.7.6)
+```
+
+> 配置官网：https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html#application-properties
+
+- 引入了某个 starter，在配置文件中才可以使用关键字来自动提示这个 starter 相关的配置，比如，在 pom 中注释掉 spring-boot-starter-web 之后，在配置文件中写 port 则不会提示 server.port 配置。
+
+所有的 starter 中都会依赖下面这个starter，叫做 spring-boot-starter。这个 starter 是所有的 Spring Boot 的starter 的基础依赖，里面定义了 Spring Boot 相关的基础配置。
+
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter</artifactId>
+    <version>2.7.6</version>
+    <scope>compile</scope>
+</dependency>
+```
+
+# 2. yml 和 yaml
+
+YAML 全称：YAML Ain’t Markup Language（YAML 不是标记语言，标记语言有 HTML、XML 等）
+
+yaml 是标准官方扩展名；yml 是广为流行的简写后缀，语法完全一样。
+
+格式：
+
+```yaml
+server:
+  port: 80
+spring:
+  main:
+    banner-mode: off
+logging:
+  level:
+    root: info
+```
+
+配置文件优先级：application.properties  >  application.yml  >  application.yaml
+
+如果同时存在这3个配置文件，其中的配置都会生效，重复的配置按照优先级生效。
+
+yml 文件具有严格的语法格式要求，如下：
+
+- 大小写敏感
+- 属性层级关系使用多行描述，每行结尾使用冒号结束
+- 使用缩进表示层级关系，同层级左侧对齐，只允许使用空格（不允许使用Tab键）
+- 属性值前面添加空格（属性名与属性值之间使用冒号+空格作为分隔）
+- `#`号表示注释
+
+下面列出常见的数据书写格式：
+
+```yaml
+boolean: TRUE # TRUE、true、True、FALSE、false、False 均可
+float1: 3.14
+float2: 6.8523015e+5 # 支持科学计数法，e 代表 ×10 的多少次方
+dec_int: 255 # 十进制
+oct_int: 0o377 # 八进制
+hex_int: 0xFF # 十六进制
+bin_int: 0b1111 # 二进制
+# 支持带下划线的写法
+# 下划线只是数字分隔符，美化用，不改变值
+# 位置只要在数字之间就行，不能放在最前、最后、0x 和数字中间
+bin_int2: 0b1010_0111_0100_1010_1110
+hex_with_underline1: 0x0000_00FF
+hex_with_underline2: 0x00_00_00_FF
+oct_with_underline: 0o03_77
+null: ~ # 使用~表示null
+string: HelloWorld # 字符串可以直接书写
+string2: "Hello World" # 可以使用双引号包裹特殊字符
+date: 2018-02-17 # 日期必须使用 yyyy-MM-dd 格式
+datetime: 2018-02-17T15:02:31+08:00 # 时间和日期之间使用T连接，最后使用+代表时区
+# 数组格式一：使用减号作为数据开始符号，每行书写一个数据，减号与数据间空格分隔
+subject:
+  - java
+  - python
+  - go
+user:
+  info:
+    subject:
+      - java
+      - python
+      - go
+# 数组格式二
+names: [tom, tony]
+# 对象数组格式一
+users:
+  - name: Tom
+    age: 4
+  - name: Jerry
+    age: 5
+# 对象数组格式二
+users2:
+  -
+    name: Tom
+    age: 4
+  -
+    name: Jerry
+    age: 5
+# 对象数组格式三
+users3: [{name: Tom, age: 4}, {name: Jerry, age: 5}]
+```
+
