@@ -135,5 +135,14 @@ users3: [{name: Tom, age: 4}, {name: Jerry, age: 5}]
 测试用 yml 文件 test.yml：
 
 ```yaml
+file: test.yml
+user:
+  name: zhangsan
+  age: 22
+  phone: 17612341234
+  hobbies:
+    - music
+    - movie
+    - study
 ```
 
