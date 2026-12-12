@@ -46,6 +46,8 @@ logging.level.root=debug
 
 # 2. yml 和 yaml
 
+## 2.1 格式说明
+
 YAML 全称：YAML Ain’t Markup Language（YAML 不是标记语言，标记语言有 HTML、XML 等）
 
 yaml 是标准官方扩展名；yml 是广为流行的简写后缀，语法完全一样。
@@ -126,5 +128,12 @@ users2:
     age: 5
 # 对象数组格式三
 users3: [{name: Tom, age: 4}, {name: Jerry, age: 5}]
+```
+
+## 2.2 Spring 读取 yml 文件中的数据
+
+测试用 yml 文件 test.yml：
+
+```yaml
 ```
 
