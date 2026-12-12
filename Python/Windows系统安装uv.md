@@ -30,3 +30,11 @@ uv支持项目级配置和系统级配置两种方案，项目级优先级高，
 ```powershell
 setx UV_DEFAULT_INDEX "https://pypi.tuna.tsinghua.edu.cn/simple"
 ```
+
+- 常见的国内镜像站点有：
+  - 阿里云：https://mirrors.aliyun.com/pypi/simple/
+  - 腾讯云：https://mirrors.cloud.tencent.com/pypi/simple/
+  - 火山引擎：https://mirrors.volces.com/pypi/simple/
+  - 华为云：https://mirrors.huaweicloud.com/repository/pypi/simple/
+  - 清华大学：https://pypi.tuna.tsinghua.edu.cn/simple/
+  - 中国科学技术大学：https://pypi.mirrors.ustc.edu.cn/simple/
