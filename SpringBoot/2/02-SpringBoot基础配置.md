@@ -273,3 +273,32 @@ test.yml yangyunhe 22 17612341234 music movie study
 
 注意：直接打印 `env.getProperty("user.hobbies")` 会输出 null。
 
+### 2.2.3 读取对象数据
+
+Spring Boot 也提供了可以将一组 yaml 对象数据封装一个 Java 对象的操作。
+
+首先定义一个对象，并将该对象纳入 Spring 管控的范围，也就是定义成一个 bean，然后使用注解 @ConfigurationProperties 指定该对象加载哪一组 yaml 中配置的信息。
+
+```java
+package com.arc.springboot.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+@Component
+@ConfigurationProperties(prefix = "user")
+public class User {
+
+    private String name;
+    private Integer age;
+    private String phone;
+    private String[] hobbies;
+
+}
+```
+
+@ConfigurationProperties 注解的作用是指定要加载的数据前缀，这个前缀下的所有属性就会封装到对象中。数据属性名要与对象的变量名一一对应。
+
+```java
+```
+
