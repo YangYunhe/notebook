@@ -282,9 +282,13 @@ Spring Boot 也提供了可以将一组 yaml 对象数据封装一个 Java 对�
 ```java
 package com.arc.springboot.config;
 
+import lombok.Data;
+import lombok.ToString;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+@Data
+@ToString
 @Component
 @ConfigurationProperties(prefix = "user")
 public class User {
@@ -300,5 +304,63 @@ public class User {
 @ConfigurationProperties 注解的作用是指定要加载的数据前缀，这个前缀下的所有属性就会封装到对象中。数据属性名要与对象的变量名一一对应。
 
 ```java
+package com.arc.springboot.controller;
+
+import com.arc.springboot.config.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+@Controller
+@RequestMapping("/read-yml3")
+public class YmlController3 {
+
+    @Autowired
+    private User user;
+
+    @RequestMapping
+    @ResponseBody
+    public String getUserInfo() {
+        System.out.println(user);
+        return user.toString();
+    }
+
+}
+```
+
+输出：
+
+```
+User(name=yangyunhe, age=22, phone=17612341234, hobbies=[music, movie, study])
+```
+
+### 2.2.4 yaml 文件中的数据引用
+
+在书写 yaml 数据时，经常出现如下现象，比如很多个文件都具有相同的目录前缀:
+
+```yaml
+center:
+	dataDir: /usr/local/fire/data
+    tmpDir: /usr/local/fire/tmp
+    logDir: /usr/local/fire/log
+    msgDir: /usr/local/fire/msgDir
+```
+
+可以使用引用格式来定义数据，就是搞个变量名，然后引用变量，格式如下：
+
+```yaml
+baseDir: /usr/local/fire
+center:
+    dataDir: ${baseDir}/data
+    tmpDir: ${baseDir}/tmp
+    logDir: ${baseDir}/log
+    msgDir: ${baseDir}/msgDir
+```
+
+如果需要使用转义字符，需要将数据字符串使用双引号包裹起来：
+
+```yaml
+lesson: "Spring\tboot\nlesson"
 ```
 
