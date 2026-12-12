@@ -132,6 +132,8 @@ users3: [{name: Tom, age: 4}, {name: Jerry, age: 5}]
 
 ## 2.2 Spring 读取 yml 文件中的数据
 
+### 2.2.1 使用@Value配合SpEL读取单个数据
+
 首先在 application.yml 文件中引入额外的配置文件：
 
 ```yaml
@@ -217,4 +219,57 @@ music
 private String[] hobbies;
 ```
 
-直接赋值给数组，则：
+直接赋值给数组，则 yaml 文件修改为：
+
+```yaml
+user:
+  name: zhangsan
+  age: 22
+  phone: 17612341234
+  hobbies: music,movie,study
+```
+
+### 2.2.2 使用 Environment 对象读取全部配置信息
+
+```java
+package com.arc.springboot.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+@Controller
+@RequestMapping("/read-yml2")
+public class YmlController2 {
+
+    @Autowired
+    private Environment env;
+
+    @RequestMapping
+    @ResponseBody
+    public String getUserInfo() {
+        String value = env.getProperty("file") + " "
+                + env.getProperty("user.name")  + " "
+                + env.getProperty("user.age")  + " "
+                + env.getProperty("user.phone")  + " "
+                + env.getProperty("user.hobbies[0]")  + " "
+                + env.getProperty("user.hobbies[1]")  + " "
+                + env.getProperty("user.hobbies[2]")  + " ";
+        System.out.println(value);
+        return value;
+    }
+
+}
+```
+
+控制台输出：
+
+```
+test.yml yangyunhe 22 17612341234 music movie study
+```
+
+注意：直接打印 `env.getProperty("user.hobbies")` 会输出 null。
+
