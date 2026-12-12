@@ -163,6 +163,7 @@ package com.arc.springboot.controller;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.Arrays;
 
@@ -182,18 +183,38 @@ public class YmlController {
     @Value("${user.phone}")
     private String phone;
 
-    @Value("${user.hobbies}")
-    private String[] hobbies;
+    @Value("${user.hobbies[0]}")
+    private String hobbies0;
 
+    @RequestMapping
+    @ResponseBody
     public String getUserInfo() {
         System.out.println(file);
         System.out.println(name);
         System.out.println(age);
         System.out.println(phone);
-        System.out.println(Arrays.toString(hobbies));
+        System.out.println(hobbies0);
         return "getUserInfo";
     }
 
 }
 ```
 
+控制台输出：
+
+```
+test.yml
+yangyunhe
+22
+17612341234
+music
+```
+
+注意：不能这样写：
+
+```java
+@Value("${user.hobbies}")
+private String[] hobbies;
+```
+
+直接赋值给数组，则：
