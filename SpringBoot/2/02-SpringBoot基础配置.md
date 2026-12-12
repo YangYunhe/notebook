@@ -341,7 +341,7 @@ User(name=yangyunhe, age=22, phone=17612341234, hobbies=[music, movie, study])
 
 ```yaml
 center:
-	dataDir: /usr/local/fire/data
+    dataDir: /usr/local/fire/data
     tmpDir: /usr/local/fire/tmp
     logDir: /usr/local/fire/log
     msgDir: /usr/local/fire/msgDir
