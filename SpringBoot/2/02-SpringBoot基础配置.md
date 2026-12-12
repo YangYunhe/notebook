@@ -132,7 +132,16 @@ users3: [{name: Tom, age: 4}, {name: Jerry, age: 5}]
 
 ## 2.2 Spring 读取 yml 文件中的数据
 
-测试用 yml 文件 test.yml：
+首先在 application.yml 文件中引入额外的配置文件：
+
+```yaml
+spring:
+  config:
+    import:
+      - classpath:test.yml
+```
+
+测试用 yml 文件 test.yml，放在 resources 目录下，内容如下：
 
 ```yaml
 file: test.yml
@@ -144,5 +153,47 @@ user:
     - music
     - movie
     - study
+```
+
+YmlController 内容如下：
+
+```java
+package com.arc.springboot.controller;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.Arrays;
+
+@Controller
+@RequestMapping("/read-yml")
+public class YmlController {
+
+    @Value("${file}")
+    private String file;
+
+    @Value("${user.name}")
+    private String name;
+
+    @Value("${user.age}")
+    private int age;
+
+    @Value("${user.phone}")
+    private String phone;
+
+    @Value("${user.hobbies}")
+    private String[] hobbies;
+
+    public String getUserInfo() {
+        System.out.println(file);
+        System.out.println(name);
+        System.out.println(age);
+        System.out.println(phone);
+        System.out.println(Arrays.toString(hobbies));
+        return "getUserInfo";
+    }
+
+}
 ```
 
