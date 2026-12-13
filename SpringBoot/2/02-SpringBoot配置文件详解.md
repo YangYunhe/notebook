@@ -641,3 +641,24 @@ server:
   port: 8081
 ```
 
+# 3. 配置文件存放位置
+
+① 当前项目根目录中
+
+![image](https://img2024.cnblogs.com/blog/3706506/202604/3706506-20260404201853944-1081141660.png)
+
+② 当前项目根目录下的一个/config子目录中
+
+![image](https://img2024.cnblogs.com/blog/3706506/202604/3706506-20260404201931696-1849128216.png)
+
+③ 项目的 resources 即 classpath 根路径中
+
+![image](https://img2024.cnblogs.com/blog/3706506/202604/3706506-20260404202000903-1382259336.png)
+
+④ 项目的 resources 即 classpath 根路径下的 /config 目录中
+
+![image](https://img2024.cnblogs.com/blog/3706506/202604/3706506-20260404202032220-626584668.png)
+
+优先级：
+
+② > ① > ④ > ③
