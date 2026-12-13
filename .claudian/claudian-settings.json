@@ -42,6 +42,7 @@
       "discoveredOutputStyles": [
         "default",
         "Proactive",
+        "Concise",
         "Explanatory",
         "Learning"
       ],
@@ -59,9 +60,9 @@
       "selectedModels": [
         {
           "value": "opus",
-          "label": "deepseek-v4-pro",
+          "label": "deepseek-v4-flash",
           "description": "Custom Opus model (1M context)",
-          "resolvedModel": "deepseek-v4-pro[1M]",
+          "resolvedModel": "deepseek-v4-flash[1m]",
           "reasoningMetadataResolved": true,
           "supportedEffortLevels": [
             "low",
