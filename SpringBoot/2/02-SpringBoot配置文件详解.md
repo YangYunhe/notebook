@@ -23,6 +23,10 @@ server.port=80
 spring.main.banner-mode=off
 # 设置运行日志的显示级别
 logging.level.root=debug
+# 应用上下文路径
+# 作用：给整个 Spring Boot Web 应用加一层统一前缀，默认是 /
+# 现在所有的请求需要访问 http://localhost/springboot/xxx
+server.servlet.context-path=/springboot
 ```
 
 关闭运行日志图表后，服务启动日志不再打印：
