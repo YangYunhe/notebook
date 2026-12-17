@@ -368,3 +368,231 @@ public class WebMvcProperties {
 
 对应配置：spring.mvc.static-path-pattern
 
+# 5. 首页配置
+
+在 WebMvcAutoConfiguration 类中，引入了 WelcomePageHandlerMapping
+```java
+@Bean
+public WelcomePageHandlerMapping welcomePageHandlerMapping(ApplicationContext applicationContext,
+    FormattingConversionService mvcConversionService, ResourceUrlProvider mvcResourceUrlProvider) {
+  WelcomePageHandlerMapping welcomePageHandlerMapping = new WelcomePageHandlerMapping(
+      new TemplateAvailabilityProviders(applicationContext), applicationContext, getWelcomePage(),
+      this.mvcProperties.getStaticPathPattern());
+  welcomePageHandlerMapping.setInterceptors(getInterceptors(mvcConversionService, mvcResourceUrlProvider));
+  welcomePageHandlerMapping.setCorsConfigurations(getCorsConfigurations());
+  return welcomePageHandlerMapping;
+}
+```
+
+在 org.springframework.boot.autoconfigure.web.servlet.WelcomePageHandlerMapping 类中，有这样的代码，核心作用是：自动配置应用程序的欢迎页面（Welcome Page），当用户访问网站根路径 `/` 时，自动展示`index.html` 或 `index` 模板页面。
+
+```java
+WelcomePageHandlerMapping(TemplateAvailabilityProviders templateAvailabilityProviders,
+    ApplicationContext applicationContext, Resource welcomePage, String staticPathPattern) {
+  // 如果 Spring Boot 已经找到了静态欢迎页面，比如 src/main/resources/static/index.html
+  // 且静态资源的访问路径规则是 /**
+  // 就把找到的 index.html 作为欢迎页面，转发到这个 index.html
+  if (welcomePage != null && "/**".equals(staticPathPattern)) {
+    logger.info("Adding welcome page: " + welcomePage);
+    // Spring MVC 内部转发，不改变浏览器地址栏。
+    setRootViewName("forward:index.html");
+  }
+  // 判断是否存在模板欢迎页面
+  // 比如：classpath:/templates/index.html，则使用模板欢迎页面
+  else if (welcomeTemplateExists(templateAvailabilityProviders, applicationContext)) {
+    logger.info("Adding welcome page template: index");
+    setRootViewName("index");
+  }
+}
+```
+
+测试，创建 src/main/resources/static/index.html 文件，重启服务，访问 localhost/，预期可以显示 index.html 的内容。
+
+# 6. SpringMVC 扩展
+
+SpringMVC 框架是一个 MVC 的 web 框架，SpringMVC 允许创建 @Controller 和 @RestController bean 来处理传入的 HTTP 请求，控制器中的方法通过 @RequestMapping 注解映射到 HTTP。
+
+SpringBoot 提供了适用于大多数 SpringMVC 应用的自动配置。
+
+- 引入 ContentNegotiatingViewResolver 和 BeanNameViewResolver bean 视图解析器。
+- 支持服务静态资源，包括对 WebJar 的支持。
+- 自动注册 Converter（网页传入的数据封装成对象，完成数据类型的转化）、GenericConverter 和 Formatter bean（将日期转换成规定的格式）。
+- 支持 HttpMessageConverter，用来转换 http 请求和响应。
+- 自动注册 MessageCodesResolver，定义错误代码生成规则。
+- 支持静态 index.html。
+- 支持自定义 Favicon。
+- 自动使用 ConfigurableWebBindingInitializer bean，将请求树绑定到 javaBean 中。
+
+SpringBoot 自动配置了 SpringMVC 的视图解析器 ViewResolver，即根据方法的返回值取得视图对象（View），然后由视图对象决定如何渲染（转发，重定向）。
+
+在 WebMvcAutoConfiguration 类中，引入了 ContentNegotiatingViewResolver
+
+```java
+// Spring 容器中注册了 ContentNegotiatingViewResolver bean
+@Bean
+@ConditionalOnBean(ViewResolver.class)
+@ConditionalOnMissingBean(name = "viewResolver", value = ContentNegotiatingViewResolver.class)
+public ContentNegotiatingViewResolver viewResolver(BeanFactory beanFactory) {
+  ContentNegotiatingViewResolver resolver = new ContentNegotiatingViewResolver();
+  resolver.setContentNegotiationManager(beanFactory.getBean(ContentNegotiationManager.class));
+  // ContentNegotiatingViewResolver uses all the other view resolvers to locate
+  // a view so it should have a high precedence
+  resolver.setOrder(Ordered.HIGHEST_PRECEDENCE);
+  return resolver;
+}
+```
+
+在 ContentNegotiatingViewResolver 类中：
+
+```java
+@Override
+@Nullable
+public View resolveViewName(String viewName, Locale locale) throws Exception {
+  RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
+  Assert.state(attrs instanceof ServletRequestAttributes, "No current ServletRequestAttributes");
+  List<MediaType> requestedMediaTypes = getMediaTypes(((ServletRequestAttributes) attrs).getRequest());
+  if (requestedMediaTypes != null) {
+    // 获取候选的视图对象
+    List<View> candidateViews = getCandidateViews(viewName, locale, requestedMediaTypes);
+    // 选择一个最适合的视图对象，然后把这个对象返回
+    View bestView = getBestView(candidateViews, requestedMediaTypes, attrs);
+    if (bestView != null) {
+      return bestView;
+    }
+  }
+
+  String mediaTypeInfo = logger.isDebugEnabled() && requestedMediaTypes != null ?
+      " given " + requestedMediaTypes.toString() : "";
+
+  if (this.useNotAcceptableStatusCode) {
+    if (logger.isDebugEnabled()) {
+      logger.debug("Using 406 NOT_ACCEPTABLE" + mediaTypeInfo);
+    }
+    return NOT_ACCEPTABLE_VIEW;
+  }
+  else {
+    logger.debug("View remains unresolved" + mediaTypeInfo);
+    return null;
+  }
+}
+
+// getCandidateViews
+private List<View> getCandidateViews(String viewName, Locale locale, List<MediaType> requestedMediaTypes)
+    throws Exception {
+
+  List<View> candidateViews = new ArrayList<>();
+  if (this.viewResolvers != null) {
+    Assert.state(this.contentNegotiationManager != null, "No ContentNegotiationManager set");
+    for (ViewResolver viewResolver : this.viewResolvers) {
+      View view = viewResolver.resolveViewName(viewName, locale);
+      if (view != null) {
+        candidateViews.add(view);
+      }
+      for (MediaType requestedMediaType : requestedMediaTypes) {
+        List<String> extensions = this.contentNegotiationManager.resolveFileExtensions(requestedMediaType);
+        for (String extension : extensions) {
+          String viewNameWithExtension = viewName + '.' + extension;
+          view = viewResolver.resolveViewName(viewNameWithExtension, locale);
+          if (view != null) {
+            candidateViews.add(view);
+          }
+        }
+      }
+    }
+  }
+  if (!CollectionUtils.isEmpty(this.defaultViews)) {
+    candidateViews.addAll(this.defaultViews);
+  }
+  return candidateViews;
+}
+
+// initServletContext
+@Override
+protected void initServletContext(ServletContext servletContext) {
+  Collection<ViewResolver> matchingBeans =
+      BeanFactoryUtils.beansOfTypeIncludingAncestors(obtainApplicationContext(), ViewResolver.class).values();
+  if (this.viewResolvers == null) {
+    this.viewResolvers = new ArrayList<>(matchingBeans.size());
+    for (ViewResolver viewResolver : matchingBeans) {
+      if (this != viewResolver) {
+        this.viewResolvers.add(viewResolver);
+      }
+    }
+  }
+  else {
+    for (int i = 0; i < this.viewResolvers.size(); i++) {
+      ViewResolver vr = this.viewResolvers.get(i);
+      if (matchingBeans.contains(vr)) {
+        continue;
+      }
+      String name = vr.getClass().getName() + i;
+      obtainApplicationContext().getAutowireCapableBeanFactory().initializeBean(vr, name);
+    }
+
+  }
+  AnnotationAwareOrderComparator.sort(this.viewResolvers);
+  this.cnmFactoryBean.setServletContext(servletContext);
+}
+```
+
+SpringBoot 在容器中去找视图解析器，因此，可以给容器自定义添加视图解析器。
+
+如果您想保留 Spring Boot MVC 的功能，并且需要添加其他 MVC 配置（interceptor、formatter 和视图控制器等），可以添加自己的 WebMvcConfigurerAdapter 类型的 @Configuration 类，但不能带 @EnableWebMvc 注解。
+
+如果您想自定义 RequestMappingHandlerMapping、RequestMappingHandlerAdapter 或者 ExceptionHandlerExceptionResolver 实例，可以声明一个 WebMvcRegistrationsAdapter 实例来提供这些组件。
+如果您想完全掌控 Spring MVC，可以添加自定义注解了 @EnableWebMvc 的 @Configuration 配置类。
+
+```java
+package com.arc.springboot.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Configuration
+public class MyConfig implements WebMvcConfigurer {
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addViewController("/arc").setViewName("hello2");
+    }
+}
+```
+
+测试，在 pom 中添加依赖：
+
+```xml
+<dependency>
+    <groupId>org.thymeleaf</groupId>
+    <artifactId>thymeleaf-spring5</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.thymeleaf.extras</groupId>
+    <artifactId>thymeleaf-extras-java8time</artifactId>
+</dependency>
+```
+
+创建 src/main/resources/templates/hello2.html 文件，重启服务，访问 localhost/arc，预期可以显示 hello2.html 的内容。
+
+访问流程是：
+
+```
+GET /arc
+    ↓
+ViewController
+    ↓
+视图名称 hello2
+    ↓
+ViewResolver
+    ↓
+templates/hello2.html
+```
+
+Spring Boot 自动配置 Thymeleaf 时，会使用默认配置：
+
+```properties
+spring.thymeleaf.prefix=classpath:/templates/
+spring.thymeleaf.suffix=.html
+```
+
+视图为 hello2，所以访问：classpath:/templates/hello2.html
+
